@@ -1,0 +1,186 @@
+<template>
+  <div class="detail-page">
+    <button class="back-button" @click="goBack">← Back</button>
+
+    <div v-if="moviesStore.error" class="alert">{{ moviesStore.error }}</div>
+
+    <div v-if="isLoading" class="detail-loader">
+      <LoaderSkeleton :count="1" />
+    </div>
+
+    <section v-else-if="moviesStore.selectedMovie" class="detail-card">
+      <div class="detail-top">
+        <div class="poster-frame">
+          <img :src="imageUrl" :alt="moviesStore.selectedMovie.title" @error="onError" />
+        </div>
+        <div class="detail-summary">
+          <p class="eyebrow">Movie Detail</p>
+          <h1>{{ moviesStore.selectedMovie.title }}</h1>
+          <p class="meta">
+            {{ year }} • {{ runtime }} min • {{ genres }}
+          </p>
+          <p class="overview">{{ moviesStore.selectedMovie.overview }}</p>
+          <div class="rating-pill">⭐ {{ moviesStore.selectedMovie.vote_average.toFixed(1) }} • {{ moviesStore.selectedMovie.vote_count }} votes</div>
+        </div>
+      </div>
+
+      <div class="cast-block" v-if="moviesStore.movieCredits.length">
+        <h2>Top Cast</h2>
+        <div class="cast-grid">
+          <div v-for="actor in moviesStore.movieCredits" :key="actor.cast_id" class="cast-card">
+            <p class="cast-name">{{ actor.name }}</p>
+            <p class="cast-role">as {{ actor.character }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, ref, watch, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useMoviesStore } from '../store/moviesStore'
+import LoaderSkeleton from '../components/LoaderSkeleton.vue'
+import { getMovieImageUrl } from '../services/movieApi'
+
+const route = useRoute()
+const router = useRouter()
+const moviesStore = useMoviesStore()
+const movieId = route.params.id
+const imageUrl = ref('')
+const fallbackImage = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22500%22 height=%22750%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%230f172a%22/%3E%3Ctext x=%2250%25%22 y=%2242%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23cbd5e1%22 font-family=%22Inter,%20sans-serif%22 font-size=%2230%22%3ENo%20Image%3C/text%3E%3C/svg%3E'
+
+const isLoading = computed(() => moviesStore.loadingDetail || moviesStore.loadingCredits)
+const year = computed(() => moviesStore.selectedMovie?.release_date?.slice(0, 4) || 'TBA')
+const runtime = computed(() => moviesStore.selectedMovie?.runtime || '—')
+const genres = computed(() => moviesStore.selectedMovie?.genres?.map((genre) => genre.name).join(', ') || 'Unknown')
+
+const onError = () => {
+  imageUrl.value = fallbackImage
+}
+
+const goBack = () => router.back()
+
+watch(
+  () => moviesStore.selectedMovie,
+  (movie) => {
+    imageUrl.value = getMovieImageUrl(movie?.poster_path, movie?.title)
+  },
+  { immediate: true }
+)
+
+onMounted(async () => {
+  moviesStore.clearSelectedMovie()
+  if (movieId) {
+    await Promise.all([
+      moviesStore.fetchMovieDetail(movieId),
+      moviesStore.fetchMovieCredits(movieId),
+    ])
+  }
+})
+</script>
+
+<style scoped>
+.detail-page {
+  display: grid;
+  gap: 1.5rem;
+}
+.back-button {
+  align-self: start;
+  border: none;
+  background: rgba(56, 189, 248, 0.12);
+  color: #bae6fd;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+}
+.detail-card {
+  padding: 1.5rem;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+}
+.detail-top {
+  display: grid;
+  gap: 1.5rem;
+}
+.poster-frame {
+  border-radius: 24px;
+  overflow: hidden;
+  max-width: 340px;
+  min-height: 500px;
+}
+.poster-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detail-summary {
+  display: grid;
+  gap: 1rem;
+}
+.eyebrow {
+  margin: 0;
+  color: #7dd3fc;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3vw, 2.75rem);
+}
+.meta {
+  margin: 0;
+  color: #94a3b8;
+}
+.overview {
+  margin: 0;
+  color: #cbd5e1;
+  line-height: 1.8;
+}
+.rating-pill {
+  display: inline-flex;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-weight: 600;
+}
+.cast-block h2 {
+  margin: 0 0 1rem;
+}
+.cast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+}
+.cast-card {
+  padding: 1rem;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.08);
+}
+.cast-name {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}
+.cast-role {
+  margin: 0;
+  color: #94a3b8;
+}
+.alert {
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(220, 38, 38, 0.12);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.25);
+}
+@media (min-width: 900px) {
+  .detail-top {
+    grid-template-columns: 340px 1fr;
+    align-items: start;
+  }
+}
+</style>
