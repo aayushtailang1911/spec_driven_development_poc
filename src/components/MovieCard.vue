@@ -6,20 +6,29 @@
         <div v-if="movie.vote_average" class="rating-badge">
           ⭐ {{ movie.vote_average.toFixed(1) }}
         </div>
+        <button
+          class="watchlist-badge"
+          @click.prevent="toggleWatchlist"
+          :class="{ active: isInWatchlist }"
+          :title="isInWatchlist ? 'Remove from watchlist' : 'Add to watchlist'"
+          aria-label="Toggle watchlist"
+        >
+          <span v-if="isInWatchlist">♥</span>
+          <span v-else>♡</span>
+        </button>
       </div>
       <div class="card-body">
         <h3>{{ movie.title }}</h3>
         <p class="meta">{{ releaseYear }} • {{ genresList }}</p>
       </div>
     </router-link>
-    <WatchlistButton :movie="movie" />
   </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { getMovieImageUrl } from '../services/movieApi'
-import WatchlistButton from './WatchlistButton.vue'
+import { useWatchlistStore } from '../store/watchlistStore'
 
 const props = defineProps({
   movie: {
@@ -35,6 +44,13 @@ const genresList = computed(() => {
   const genres = props.movie.genres || []
   return genres.slice(0, 2).map((g) => g.name).join(', ') || 'Movie'
 })
+
+const watchlistStore = useWatchlistStore()
+const isInWatchlist = computed(() => watchlistStore.isInWatchlist(props.movie.id))
+
+const toggleWatchlist = () => {
+  watchlistStore.toggleWatchlist(props.movie)
+}
 
 const onError = () => {
   imageUrl.value = getMovieImageUrl(null, props.movie.title)
@@ -97,6 +113,44 @@ const onError = () => {
   font-weight: 700;
   z-index: 10;
   backdrop-filter: blur(4px);
+}
+
+.watchlist-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: rgba(236, 72, 153, 0.2);
+  color: #fbcfe8;
+  border: 1px solid rgba(236, 72, 153, 0.4);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  z-index: 11;
+  backdrop-filter: blur(4px);
+  padding: 0;
+}
+
+.watchlist-badge:hover {
+  background: rgba(236, 72, 153, 0.4);
+  border-color: rgba(236, 72, 153, 0.8);
+  transform: scale(1.1);
+}
+
+.watchlist-badge.active {
+  background: rgba(236, 72, 153, 0.95);
+  color: #fff;
+  border-color: rgba(236, 72, 153, 1);
+}
+
+.watchlist-badge.active:hover {
+  background: rgba(236, 72, 153, 0.85);
+  transform: scale(1.15);
 }
 
 .card-body {

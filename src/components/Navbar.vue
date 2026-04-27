@@ -13,7 +13,7 @@
       </li>
       <li>
         <router-link to="/watchlist" active-class="active" class="watchlist-link">
-          ♥ Watchlist
+          Watchlist
           <span v-if="watchlistStore.getWatchlistCount() > 0" class="badge">
             {{ watchlistStore.getWatchlistCount() }}
           </span>

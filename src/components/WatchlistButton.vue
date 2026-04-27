@@ -3,12 +3,11 @@
     class="watchlist-btn"
     :class="{ active: isInWatchlist }"
     @click="toggleWatchlist"
-    :title="isInWatchlist ? 'Remove from watchlist' : 'Add to watchlist'"
     aria-label="Toggle watchlist"
   >
     <span v-if="isInWatchlist" class="icon">♥</span>
     <span v-else class="icon">♡</span>
-    <span class="label">{{ isInWatchlist ? 'Saved' : 'Save' }}</span>
+    <span class="label">{{ isInWatchlist ? 'added' : 'add to watchlist' }}</span>
   </button>
 </template>
 
