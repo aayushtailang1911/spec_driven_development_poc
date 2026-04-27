@@ -39,8 +39,8 @@ const submitSearch = async (value) => {
 watch(
   () => route.query.q,
   async (next) => {
+    query.value = next || ''
     if (next) {
-      query.value = next
       await searchStore.searchMoviesByTitle(next)
     } else {
       searchStore.clearSearch()
@@ -49,11 +49,6 @@ watch(
   { immediate: true }
 )
 
-onMounted(() => {
-  if (route.query.q) {
-    searchStore.searchMoviesByTitle(route.query.q)
-  }
-})
 </script>
 
 <style scoped>

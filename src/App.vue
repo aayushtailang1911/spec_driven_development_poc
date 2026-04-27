@@ -1,14 +1,17 @@
 <template>
-  <div class="app-shell">
-    <Navbar />
-    <main>
-      <router-view />
-    </main>
-  </div>
+  <ErrorBoundary>
+    <div class="app-shell">
+      <Navbar />
+      <main>
+        <router-view />
+      </main>
+    </div>
+  </ErrorBoundary>
 </template>
 
 <script setup>
 import Navbar from './components/Navbar.vue'
+import ErrorBoundary from './components/ErrorBoundary.vue'
 </script>
 
 <style scoped>

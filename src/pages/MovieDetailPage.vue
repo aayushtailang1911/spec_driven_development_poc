@@ -2,7 +2,7 @@
   <div class="detail-page">
     <button class="back-button" @click="goBack">← Back</button>
 
-    <div v-if="moviesStore.error" class="alert">{{ moviesStore.error }}</div>
+    <div v-if="pageError" class="alert">{{ pageError }}</div>
 
     <div v-if="isLoading" class="detail-loader">
       <LoaderSkeleton :count="1" />
@@ -11,7 +11,7 @@
     <section v-else-if="moviesStore.selectedMovie" class="detail-card">
       <div class="detail-top">
         <div class="poster-frame">
-          <img :src="imageUrl" :alt="moviesStore.selectedMovie.title" @error="onError" />
+          <img loading="lazy" :src="imageUrl" :alt="moviesStore.selectedMovie.title" @error="onError" />
         </div>
         <div class="detail-summary">
           <p class="eyebrow">Movie Detail</p>
@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref, watch, computed } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMoviesStore } from '../store/moviesStore'
 import LoaderSkeleton from '../components/LoaderSkeleton.vue'
@@ -47,7 +47,7 @@ import { getMovieImageUrl } from '../services/movieApi'
 const route = useRoute()
 const router = useRouter()
 const moviesStore = useMoviesStore()
-const movieId = route.params.id
+const movieId = computed(() => route.params.id)
 const imageUrl = ref('')
 const fallbackImage = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22500%22 height=%22750%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%230f172a%22/%3E%3Ctext x=%2250%25%22 y=%2242%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23cbd5e1%22 font-family=%22Inter,%20sans-serif%22 font-size=%2230%22%3ENo%20Image%3C/text%3E%3C/svg%3E'
 
@@ -55,12 +55,19 @@ const isLoading = computed(() => moviesStore.loadingDetail || moviesStore.loadin
 const year = computed(() => moviesStore.selectedMovie?.release_date?.slice(0, 4) || 'TBA')
 const runtime = computed(() => moviesStore.selectedMovie?.runtime || '—')
 const genres = computed(() => moviesStore.selectedMovie?.genres?.map((genre) => genre.name).join(', ') || 'Unknown')
+const pageError = computed(() => moviesStore.errorDetail || moviesStore.errorCredits)
 
 const onError = () => {
   imageUrl.value = fallbackImage
 }
 
-const goBack = () => router.back()
+const goBack = () => {
+  if (window.history.length > 1) {
+    router.back()
+  } else {
+    router.push({ name: 'Home' })
+  }
+}
 
 watch(
   () => moviesStore.selectedMovie,
@@ -70,15 +77,20 @@ watch(
   { immediate: true }
 )
 
-onMounted(async () => {
-  moviesStore.clearSelectedMovie()
-  if (movieId) {
-    await Promise.all([
-      moviesStore.fetchMovieDetail(movieId),
-      moviesStore.fetchMovieCredits(movieId),
-    ])
-  }
-})
+watch(
+  movieId,
+  async (id) => {
+    moviesStore.clearSelectedMovie()
+    if (id) {
+      await Promise.all([
+        moviesStore.fetchMovieDetail(id),
+        moviesStore.fetchMovieCredits(id),
+      ])
+    }
+  },
+  { immediate: true }
+)
+
 </script>
 
 <style scoped>
