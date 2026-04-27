@@ -20,7 +20,10 @@
             {{ year }} • {{ runtime }} min • {{ genres }}
           </p>
           <p class="overview">{{ moviesStore.selectedMovie.overview }}</p>
-          <div class="rating-pill">⭐ {{ moviesStore.selectedMovie.vote_average.toFixed(1) }} • {{ moviesStore.selectedMovie.vote_count }} votes</div>
+          <div class="actions">
+            <div class="rating-pill">⭐ {{ moviesStore.selectedMovie.vote_average.toFixed(1) }} • {{ moviesStore.selectedMovie.vote_count }} votes</div>
+            <WatchlistButton :movie="moviesStore.selectedMovie" />
+          </div>
         </div>
       </div>
 
@@ -42,6 +45,7 @@ import { ref, watch, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMoviesStore } from '../store/moviesStore'
 import LoaderSkeleton from '../components/LoaderSkeleton.vue'
+import WatchlistButton from '../components/WatchlistButton.vue'
 import { getMovieImageUrl } from '../services/movieApi'
 
 const route = useRoute()
@@ -152,6 +156,14 @@ h1 {
   color: #cbd5e1;
   line-height: 1.8;
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .rating-pill {
   display: inline-flex;
   padding: 0.65rem 1rem;
@@ -160,6 +172,7 @@ h1 {
   color: #bae6fd;
   font-weight: 600;
 }
+
 .cast-block h2 {
   margin: 0 0 1rem;
 }

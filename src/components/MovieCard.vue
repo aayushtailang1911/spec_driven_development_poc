@@ -1,21 +1,25 @@
 <template>
-  <router-link :to="`/movie/${movie.id}`" class="card">
-    <div class="poster">
-      <img loading="lazy" :src="imageUrl" :alt="movie.title" @error="onError" />
-      <div v-if="movie.vote_average" class="rating-badge">
-        ⭐ {{ movie.vote_average.toFixed(1) }}
+  <div class="card-wrapper">
+    <router-link :to="`/movie/${movie.id}`" class="card">
+      <div class="poster">
+        <img loading="lazy" :src="imageUrl" :alt="movie.title" @error="onError" />
+        <div v-if="movie.vote_average" class="rating-badge">
+          ⭐ {{ movie.vote_average.toFixed(1) }}
+        </div>
       </div>
-    </div>
-    <div class="card-body">
-      <h3>{{ movie.title }}</h3>
-      <p class="meta">{{ releaseYear }} • {{ genresList }}</p>
-    </div>
-  </router-link>
+      <div class="card-body">
+        <h3>{{ movie.title }}</h3>
+        <p class="meta">{{ releaseYear }} • {{ genresList }}</p>
+      </div>
+    </router-link>
+    <WatchlistButton :movie="movie" />
+  </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import { getMovieImageUrl } from '../services/movieApi'
+import WatchlistButton from './WatchlistButton.vue'
 
 const props = defineProps({
   movie: {
@@ -38,6 +42,11 @@ const onError = () => {
 </script>
 
 <style scoped>
+.card-wrapper {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .card {
   display: block;
   background: rgba(15, 23, 42, 0.9);

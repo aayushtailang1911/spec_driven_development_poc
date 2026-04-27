@@ -11,9 +11,23 @@
       <li>
         <router-link to="/search" active-class="active">Search</router-link>
       </li>
+      <li>
+        <router-link to="/watchlist" active-class="active" class="watchlist-link">
+          ♥ Watchlist
+          <span v-if="watchlistStore.getWatchlistCount() > 0" class="badge">
+            {{ watchlistStore.getWatchlistCount() }}
+          </span>
+        </router-link>
+      </li>
     </ul>
   </nav>
 </template>
+
+<script setup>
+import { useWatchlistStore } from '../store/watchlistStore'
+
+const watchlistStore = useWatchlistStore()
+</script>
 
 <style scoped>
 .navbar {
@@ -59,6 +73,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
+  align-items: center;
 }
 
 .links a {
@@ -68,6 +83,9 @@
   transition: color 0.3s, border-bottom 0.3s;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .links a.active {
@@ -77,5 +95,28 @@
 
 .links a:hover {
   color: #bae6fd;
+}
+
+.watchlist-link {
+  position: relative;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #ec4899, #f472b6);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-left: 0.25rem;
+}
+
+.watchlist-link.active .badge {
+  background: linear-gradient(135deg, #f472b6, #fbcfe8);
+  color: #ec4899;
 }
 </style>
