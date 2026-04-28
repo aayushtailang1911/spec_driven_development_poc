@@ -1,7 +1,7 @@
 <template>
   <div class="detail-page">
-    <button class="back-button" @click="goBack">← Back</button>
-
+            
+    
     <div v-if="pageError" class="alert">{{ pageError }}</div>
 
     <div v-if="isLoading" class="detail-loader">
@@ -20,6 +20,15 @@
             {{ year }} • {{ runtime }} min • {{ genres }}
           </p>
           <p class="overview">{{ moviesStore.selectedMovie.overview }}</p>
+           <div class="cast-block" v-if="moviesStore.movieCredits.length">
+        <h3>Top Cast</h3>
+        <div class="cast-grid">
+          <div v-for="actor in moviesStore.movieCredits" :key="actor.cast_id" class="cast-card">
+            <p class="cast-name">{{ actor.name }}</p>
+            <p class="cast-role">as {{ actor.character }}</p>
+          </div>
+        </div>
+      </div>
           <div class="actions">
             <div class="rating-pill">⭐ {{ moviesStore.selectedMovie.vote_average.toFixed(1) }} • {{ moviesStore.selectedMovie.vote_count }} votes</div>
             <button
@@ -33,19 +42,12 @@
               <span v-else>♡</span>
               <span class="label">{{ isInWatchlist ? 'Saved' : 'Save' }}</span>
             </button>
+            <button class="back-button" @click="goBack">← Back</button>
           </div>
         </div>
       </div>
 
-      <div class="cast-block" v-if="moviesStore.movieCredits.length">
-        <h2>Top Cast</h2>
-        <div class="cast-grid">
-          <div v-for="actor in moviesStore.movieCredits" :key="actor.cast_id" class="cast-card">
-            <p class="cast-name">{{ actor.name }}</p>
-            <p class="cast-role">as {{ actor.character }}</p>
-          </div>
-        </div>
-      </div>
+     
     </section>
   </div>
 </template>
@@ -122,6 +124,7 @@ watch(
 }
 .back-button {
   align-self: start;
+  width: fit-content;
   border: none;
   background: rgba(56, 189, 248, 0.12);
   color: #bae6fd;
@@ -265,4 +268,6 @@ h1 {
     align-items: start;
   }
 }
+
+
 </style>

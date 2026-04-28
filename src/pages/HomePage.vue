@@ -5,7 +5,7 @@
         <p class="eyebrow">Discover trending and top-rated movies</p>
         <h1>Browse the Latest Movie Discoveries</h1>
         <p class="hero-copy">Explore trending titles, search by name, and read details for each movie.</p>
-        <router-link to="/search" class="cta-button">Explore Now →</router-link>
+        <!-- <router-link to="/search" class="cta-button">Explore Now →</router-link> -->
       </div>
       <div class="hero-search">
         <SearchBar @search="onSearch" />

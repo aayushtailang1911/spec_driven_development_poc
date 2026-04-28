@@ -3,6 +3,7 @@
     class="watchlist-btn"
     :class="{ active: isInWatchlist }"
     @click="toggleWatchlist"
+
     aria-label="Toggle watchlist"
   >
     <span v-if="isInWatchlist" class="icon">♥</span>
