@@ -1,15 +1,32 @@
 <template>
   <nav class="navbar">
+    <!-- Left: Brand -->
     <router-link to="/" class="brand">
       <span class="icon">🎬</span>
       <span class="brand-text">VOD</span>
     </router-link>
+
+    <!-- Center: Search Bar -->
+    <div class="navbar-search">
+      <form class="search-form" @submit.prevent="submitSearch">
+        <input
+          type="text"
+          v-model="searchQuery"
+          placeholder="Search movies..."
+          aria-label="Search movies in navbar"
+          class="search-input"
+        />
+        <button type="submit" class="search-btn">🔍</button>
+      </form>
+    </div>
+
+    <!-- Right: Navigation Links -->
     <ul class="links">
       <li>
         <router-link to="/" active-class="active">Home</router-link>
       </li>
       <li>
-        <router-link to="/search" active-class="active">Search</router-link>
+        <router-link to="/search" active-class="active">Browse</router-link>
       </li>
       <li>
         <router-link to="/watchlist" active-class="active" class="watchlist-link">
@@ -24,9 +41,20 @@
 </template>
 
 <script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useWatchlistStore } from '../store/watchlistStore'
 
+const router = useRouter()
 const watchlistStore = useWatchlistStore()
+const searchQuery = ref('')
+
+const submitSearch = () => {
+  const query = searchQuery.value.trim()
+  if (!query) return
+  searchQuery.value = ''
+  router.push({ name: 'Search', query: { q: query } })
+}
 </script>
 
 <style scoped>
@@ -34,13 +62,15 @@ const watchlistStore = useWatchlistStore()
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.5rem;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
   background: rgba(5, 10, 25, 0.95);
   border-bottom: 1px solid rgba(125, 211, 252, 0.15);
   backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
   z-index: 100;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -65,6 +95,59 @@ const watchlistStore = useWatchlistStore()
 
 .brand-text {
   letter-spacing: 0.1em;
+}
+
+.navbar-search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 400px;
+  margin: 0 1rem;
+}
+
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  transition: all 0.3s;
+}
+
+.search-form:focus-within {
+  border-color: rgba(125, 211, 252, 0.6);
+  background: rgba(15, 23, 42, 0.95);
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.5rem;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: #64748b;
+}
+
+.search-btn {
+  border: none;
+  background: transparent;
+  color: #7dd3fc;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0.4rem 0.6rem;
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+}
+
+.search-btn:hover {
+  color: #bae6fd;
 }
 
 .links {
@@ -118,5 +201,61 @@ const watchlistStore = useWatchlistStore()
 .watchlist-link.active .badge {
   background: linear-gradient(135deg, #f472b6, #fbcfe8);
   color: #ec4899;
+}
+
+@media (max-width: 1024px) {
+  .navbar {
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .brand-text {
+    display: none;
+  }
+
+  .navbar-search {
+    max-width: 250px;
+  }
+
+  .links {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .navbar-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    margin: 0.75rem 0 0 0;
+  }
+
+  .search-form {
+    width: 100%;
+  }
+
+  .links {
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .links a {
+    padding-bottom: 0.25rem;
+  }
+
+  .badge {
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.75rem;
+  }
 }
 </style>

@@ -1,16 +1,19 @@
 <template>
   <div class="page-content">
-    <header class="hero-card">
+    <!-- Featured Carousel -->
+    <MovieCarousel
+      v-if="moviesStore.trendingMovies.length > 0"
+      :movies="moviesStore.trendingMovies.slice(0, 8)"
+      :autoplayInterval="6000"
+    />
+
+    <!-- <header class="hero-card">
       <div class="hero-text">
         <p class="eyebrow">Discover trending and top-rated movies</p>
         <h1>Browse the Latest Movie Discoveries</h1>
         <p class="hero-copy">Explore trending titles, search by name, and read details for each movie.</p>
-        <!-- <router-link to="/search" class="cta-button">Explore Now →</router-link> -->
       </div>
-      <div class="hero-search">
-        <SearchBar @search="onSearch" />
-      </div>
-    </header>
+    </header> -->
 
     <div v-if="moviesStore.errorTrending || moviesStore.errorTopRated" class="alert">
       <p v-if="moviesStore.errorTrending">{{ moviesStore.errorTrending }}</p>
@@ -39,15 +42,10 @@ import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMoviesStore } from '../store/moviesStore'
 import MovieList from '../components/MovieList.vue'
-import SearchBar from '../components/SearchBar.vue'
+import MovieCarousel from '../components/MovieCarousel.vue'
 
 const router = useRouter()
 const moviesStore = useMoviesStore()
-
-const onSearch = (query) => {
-  if (!query) return
-  router.push({ name: 'Search', query: { q: query } })
-}
 
 onMounted(() => {
   moviesStore.fetchTrendingMovies()

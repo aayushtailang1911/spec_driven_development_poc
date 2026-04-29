@@ -22,10 +22,10 @@ export const useSearchStore = defineStore('search', {
       this.query = query
       try {
         const data = await searchMovies(query)
-        this.results = data.results
-        this.totalResults = data.total_results
+        this.results = data.results || []
+        this.totalResults = data.total_results || 0
       } catch (error) {
-        this.error = error?.response?.data?.status_message || 'Unable to fetch search results.'
+        this.error = error?.message || 'Unable to fetch search results.'
       } finally {
         this.loading = false
       }

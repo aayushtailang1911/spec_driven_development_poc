@@ -2,10 +2,11 @@
  * Movie API Service Layer
  * Abstracts the adapter pattern to provide a clean API interface
  */
-import { fakeMovieAdapter } from './adapters/FakeMovieAdapter'
+import { tmdbMovieAdapter } from './adapters/TMDBMovieAdapter'
+// import { fakeMovieAdapter } from './adapters/FakeMovieAdapter'
 
-// Use FakeMovieAdapter by default; can be swapped for TMDB adapter
-const movieAdapter = fakeMovieAdapter
+// Use TMDBMovieAdapter; can be swapped back to fakeMovieAdapter for development
+const movieAdapter = tmdbMovieAdapter
 
 export const getTrendingMovies = () => movieAdapter.getTrendingMovies()
 
