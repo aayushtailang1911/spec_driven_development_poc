@@ -12,11 +12,11 @@
         <input
           type="text"
           v-model="searchQuery"
+          @input="onSearchInput"
           placeholder="Search movies..."
           aria-label="Search movies in navbar"
           class="search-input"
         />
-        <button type="submit" class="search-btn">🔍</button>
       </form>
     </div>
 
@@ -24,9 +24,6 @@
     <ul class="links">
       <li>
         <router-link to="/" active-class="active">Home</router-link>
-      </li>
-      <li>
-        <router-link to="/search" active-class="active">Browse</router-link>
       </li>
       <li>
         <router-link to="/watchlist" active-class="active" class="watchlist-link">
@@ -53,7 +50,18 @@ const submitSearch = () => {
   const query = searchQuery.value.trim()
   if (!query) return
   searchQuery.value = ''
-  router.push({ name: 'Search', query: { q: query } })
+  router.push({ name: 'Home', query: { q: query } })
+}
+
+const onSearchInput = () => {
+  const query = searchQuery.value.trim()
+  // Only navigate if at least 3 characters
+  if (query.length >= 3) {
+    router.push({ name: 'Home', query: { q: query } })
+  } else if (query.length === 0) {
+    // Clear search if input is empty
+    router.push({ name: 'Home' })
+  }
 }
 </script>
 

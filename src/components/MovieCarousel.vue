@@ -126,7 +126,7 @@ onUnmounted(() => {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
-  height: 400px;
+  height: 480px;
   background: #0f172a;
 }
 
@@ -161,7 +161,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center top;
 }
 
 .slide-overlay {
@@ -170,7 +170,7 @@ onUnmounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, transparent 100%);
+  background: linear-gradient(180deg);
 }
 
 .slide-info {

@@ -18,4 +18,10 @@ export const getMovieDetail = (id) => movieAdapter.getMovieDetail(id)
 
 export const getMovieCredits = (id) => movieAdapter.getMovieCredits(id)
 
+export const getMovieVideos = (id) => movieAdapter.getMovieVideos(id)
+
+export const getGenres = () => movieAdapter.getGenres()
+
+export const discoverMovies = (filters) => movieAdapter.discoverMovies(filters)
+
 export const getMovieImageUrl = (path, title) => movieAdapter.getImageUrl(path, title)

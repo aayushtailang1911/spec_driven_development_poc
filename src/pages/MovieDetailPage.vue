@@ -1,7 +1,5 @@
 <template>
   <div class="detail-page">
-            
-    
     <div v-if="pageError" class="alert">{{ pageError }}</div>
 
     <div v-if="isLoading" class="detail-loader">
@@ -32,6 +30,15 @@
           <div class="actions">
             <div class="rating-pill">⭐ {{ moviesStore.selectedMovie.vote_average.toFixed(1) }} • {{ moviesStore.selectedMovie.vote_count }} votes</div>
             <button
+              v-if="primaryTrailer"
+              class="trailer-btn"
+              @click="showTrailerModal"
+              title="Watch trailer"
+              aria-label="Watch trailer"
+            >
+              ▶ Watch Trailer
+            </button>
+            <button
               class="watchlist-btn"
               :class="{ active: isInWatchlist }"
               @click="toggleWatchlist"
@@ -49,6 +56,14 @@
 
      
     </section>
+
+    <!-- Trailer Modal -->
+    <TrailerModal 
+      :isOpen="showTrailer"
+      :videoKey="primaryTrailer?.key"
+      :videoName="primaryTrailer?.name"
+      @close="showTrailer = false"
+    />
   </div>
 </template>
 
@@ -58,6 +73,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useMoviesStore } from '../store/moviesStore'
 import { useWatchlistStore } from '../store/watchlistStore'
 import LoaderSkeleton from '../components/LoaderSkeleton.vue'
+import TrailerModal from '../components/TrailerModal.vue'
 import { getMovieImageUrl } from '../services/movieApi'
 
 const route = useRoute()
@@ -66,6 +82,7 @@ const moviesStore = useMoviesStore()
 const watchlistStore = useWatchlistStore()
 const movieId = computed(() => route.params.id)
 const imageUrl = ref('')
+const showTrailer = ref(false)
 const fallbackImage = 'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22500%22 height=%22750%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%230f172a%22/%3E%3Ctext x=%2250%25%22 y=%2242%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%23cbd5e1%22 font-family=%22Inter,%20sans-serif%22 font-size=%2230%22%3ENo%20Image%3C/text%3E%3C/svg%3E'
 
 const isLoading = computed(() => moviesStore.loadingDetail || moviesStore.loadingCredits)
@@ -74,6 +91,7 @@ const runtime = computed(() => moviesStore.selectedMovie?.runtime || '—')
 const genres = computed(() => moviesStore.selectedMovie?.genres?.map((genre) => genre.name).join(', ') || 'Unknown')
 const pageError = computed(() => moviesStore.errorDetail || moviesStore.errorCredits)
 const isInWatchlist = computed(() => moviesStore.selectedMovie && watchlistStore.isInWatchlist(moviesStore.selectedMovie.id))
+const primaryTrailer = computed(() => moviesStore.movieVideos[0] || null)
 
 const onError = () => {
   imageUrl.value = fallbackImage
@@ -82,6 +100,12 @@ const onError = () => {
 const toggleWatchlist = () => {
   if (moviesStore.selectedMovie) {
     watchlistStore.toggleWatchlist(moviesStore.selectedMovie)
+  }
+}
+
+const showTrailerModal = () => {
+  if (primaryTrailer.value) {
+    showTrailer.value = true
   }
 }
 
@@ -109,6 +133,7 @@ watch(
       await Promise.all([
         moviesStore.fetchMovieDetail(id),
         moviesStore.fetchMovieCredits(id),
+        moviesStore.fetchMovieVideos(id),
       ])
     }
   },
@@ -192,6 +217,27 @@ h1 {
   background: rgba(56, 189, 248, 0.14);
   color: #bae6fd;
   font-weight: 600;
+}
+
+.trailer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  background: rgba(229, 62, 62, 0.12);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+}
+
+.trailer-btn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.6);
+  transform: translateY(-2px);
 }
 
 .watchlist-btn {

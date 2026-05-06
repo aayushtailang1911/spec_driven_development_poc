@@ -220,6 +220,95 @@ export class TMDBMovieAdapter extends BaseMovieAdapter {
   }
 
   /**
+   * Fetch videos (trailers) for a specific movie
+   */
+  async getMovieVideos(id) {
+    if (!id) {
+      throw new Error('Movie ID is required')
+    }
+
+    try {
+      const url = buildUrl(`/movie/${id}/videos`)
+      const response = await withTimeout(fetch(url, { headers: getAuthHeaders() }))
+      
+      if (!response.ok) {
+        throw new Error(`TMDB API error: ${response.status} ${response.statusText}`)
+      }
+      
+      const data = await response.json()
+      // Filter for YouTube trailers and teasers
+      const videos = (data.results || [])
+        .filter(video => video.site === 'YouTube' && (video.type === 'Trailer' || video.type === 'Teaser'))
+        .map(video => ({
+          id: video.id,
+          key: video.key,
+          name: video.name,
+          type: video.type,
+          site: video.site,
+        }))
+      
+      return videos
+    } catch (error) {
+      console.error(`Failed to fetch videos for movie ID ${id}:`, error)
+      throw error
+    }
+  }
+
+  /**
+   * Discover movies with filters (genre, region, language)
+   */
+  async discoverMovies(filters = {}, page = 1) {
+    try {
+      const params = {
+        page,
+        sort_by: 'popularity.desc',
+        ...filters,
+      }
+
+      const url = buildUrl('/discover/movie', params)
+      const response = await withTimeout(fetch(url, { headers: getAuthHeaders() }))
+      
+      if (!response.ok) {
+        throw new Error(`TMDB API error: ${response.status} ${response.statusText}`)
+      }
+      
+      const data = await response.json()
+      return {
+        results: (data.results || []).map(normalizeMovie),
+        total_results: data.total_results || 0,
+        page: data.page || 1,
+        total_pages: data.total_pages || 1,
+      }
+    } catch (error) {
+      console.error('Failed to discover movies:', error)
+      throw error
+    }
+  }
+
+  /**
+   * Get list of movie genres
+   */
+  async getGenres() {
+    try {
+      const url = buildUrl('/genre/movie/list')
+      const response = await withTimeout(fetch(url, { headers: getAuthHeaders() }))
+      
+      if (!response.ok) {
+        throw new Error(`TMDB API error: ${response.status} ${response.statusText}`)
+      }
+      
+      const data = await response.json()
+      return (data.genres || []).map(genre => ({
+        id: genre.id,
+        name: genre.name,
+      }))
+    } catch (error) {
+      console.error('Failed to fetch genres:', error)
+      throw error
+    }
+  }
+
+  /**
    * Get image URL (inherited from base, but can be overridden if needed)
    */
   getImageUrl(path, title) {
